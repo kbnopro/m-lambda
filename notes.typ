@@ -189,6 +189,31 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
     $P$ is a function on the set ${0,1,2,...}$ such that for each number $n$, $PP_n subset.eq W$
   ]
 - A model is _finite_ if its set of worlds has finitely many elements; otherwise it is _infinite_.
+- The notation is still $models_alpha^cal(M) A$ to indicate that $A$ is true at the possible world $alpha$ in the model $cal(M)$. The rule are as follows: Let $alpha$ be a world in a model $cal(M) = model(W, ..., P)$
+  1. $models_alpha^cal(M) PP_n$ iff $alpha in P_n, "for" n = 0,1,2,...$
+  2. $models_alpha^cal(M) top$
+  3. $not models_alpha^cal(M) bot$
+  4. $models_alpha^cal(M) not A$ iff not $models_alpha$
+  5. $models_alpha^cal(M) A and B$ iff $models_alpha^cal(M) A$ and $models_alpha^cal(M) B$
+  6. $models_alpha^cal(M) A or B$ iff $models_alpha^cal(M) A$ or $models_alpha^cal(M) B$
+  7. $models_alpha^cal(M) A -> B$ iff $models_alpha^cal(M) A$ implies $models_alpha^cal(M) B$
+  8. $models_alpha^cal(M) A <-> B$ iff $models_alpha^cal(M) A$ implies $models_alpha^cal(M) B$ and $models_alpha^cal(M) B$ implies $models_alpha^cal(M) A$
+- Recall of two distinguished degree of validity:
+  - Truth at a possible world in a model (the definition above)
+  - Truth at every possible world in every model (validity)
+- Another intermediate degree of validity:
+  - A sentence is _true in a model_ iff it is true at every possible world in that model:
+    $
+      models^cal(M) A "iff" forall alpha in W, models_alpha^cal(M) A
+    $
+    or we also says $cal(M)$ is a _model of $A$_.
+  - A sentence is _valid in a class of models_ if it is true in every model in that class:
+    $
+      models_sans(C) A "iff" forall cal(M) in sans(C), models^cal(M) A
+    $
+- False means non-truth, so A is false at $alpha$ in $cal(M)$ means $not models_alpha^cal(M) A$, so to say $A$ is false in $cal(M)$ means $"not" models^cal(M) A$, or $A$ is false in some world in $cal(M)$. $cal(M)$ is then called a _countermodel_ of $A$. $cal(M)$ can be a countermodel of a set of sentences $Gamma$ if it is a countermodel of some sentence in $Gamma$.
+
+
 
 = Reconstruction of Modal Logic
 https://www.cs.cmu.edu/~fp/papers/mscs00.pdf
