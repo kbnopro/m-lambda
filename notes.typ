@@ -1,3 +1,13 @@
+#show math.equation: it => {
+  show math.text: math.italic
+  it
+}
+#let heading-numbering = "1.1"
+#set heading(numbering: (..numbers) => numbering(
+  heading-numbering,
+  ..(counter(heading).get()),
+))
+
 = Modal Logic introduction
 https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
 
@@ -93,8 +103,7 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
     "RE". quad (A <-> B) / (square A <-> square B) \
   $
 
-== Logic Preliminaries
-=== Syntax
+== Syntax
 - Sentences: The language is founded on a denumerable set of atomic sentences
   $
     PP_0, PP_1, PP_2, ...
@@ -116,7 +125,7 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
   9. $square A$ is a sentence iff $A$ is a sentence
   10. $diamond A$ is a sentence iff $A$ is a sentence
 - We use $A, B, C,...$, sometimes with superscripts or subscripts for setences, and $Gamma, Delta, E, ...$ with appurtenant (set membership) for a set of sentences.
-==== Vocabularies
+=== Vocabularies
 - $top$: the truth constant, _verum_
 - $bot$: the falsehood constant, _falsum_ or _falsity constant_
 - $not A$: the _negation_ of $A$, $A$ is the _negate_
@@ -127,11 +136,11 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
 - $square A$: the _necessitation_ of $A$, $A$ is the _necessitate_
 - $diamond A$: the _possibilitation_ of $A$, $A$ is the _possibilitate_
 - In $square A$ and $diamond A$, A is also called the _matrix_, and $square$ and $diamond$ are called the _prefixes_.
-==== Subsentences
+=== Subsentences
 - A part of a sentence is called a _subsentence_, the set of all subsentences of a sentence $A$ is denoted by $"Sn"(A)$.
 - A set of sentences is _closed under subsentences_ if it contains all subsentences of its members.
 
-==== Modalities
+=== Modalities
 
 #let null(body) = $attach(#body, tl: dot)$
 #let null = null("")
@@ -146,13 +155,13 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
   to indicate application of the modality $phi.alt$ to the sentence $A$ n times. This can be formally defined by induction.
 - A set of sentences is _modally closed_ just in case $phi A$ is in the set whenever $A$ is, for every modality $phi$. The _modal closure_ of a set sentences means the result of adding to the set every moralization of $phi.alt A$ of any sentence $A$ in the set.
 
-==== Replacement
+=== Replacement
 - Give sentences $A, B, B'$, we wish to consider a sentence that results from replacing some occurrences of $B$ in $A$ with $B'$. This is denoted as:
   $
     A[B\/B']
   $
 
-==== Duality
+=== Duality
 - Without $->$ and $<->$, the _dual of a sentence_ $A$, written as $A^*$, is the result of replacing atomic sentence by its negation, $not$ by $not$, $and$ by $or$, $square$ by $diamond$, and vice versa.
 - We need a more complex definition with $->$ and $<->$:
   1. $PP_n^* = not PP_N, "for" n = 0,1,2,...$
@@ -166,19 +175,19 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
   9. $(square A)^* = diamond (A^*)$
   10. $(diamond A)^* = square (A^*)$
 
-==== Schemas
+=== Schemas
 - A schema we mean a set of sentence of particular form. For example
   $
     5. quad diamond A -> square diamond A
   $
 - An _instance_ of a schema is a member of the set of sentences that the schema represents. For example, $diamond PP_0 -> square diamond PP_0$ is an instance of the schema $5$.
 
-==== Decidability
+=== Decidability
 - A set of sentences $Gamma$ is _decidable_ just in case there is a decision procedure for determining whether or not it is in $Gamma$.
 - A weaker notion is _effectively enumerable_, which means there is a effective method for telling any sentence in $Gamma$ that it is in $Gamma$, but not necessarily for telling any sentence not in $Gamma$ that it is not in $Gamma$. We say there is a _positive test_ for membership in $Gamma$. Similarly, _negative test_ is defined.
 - A set of sentences is _decidable_ if both it and its complement are effectively enumerable.
 
-=== Models, truth and validity
+== Models, truth and validity
 - The set $W$ of possible worlds and the assignment $P$ of truth values, so we may describe a model in the sense as a structure
   $
     cal(M) = model(W, ..., P)
@@ -212,9 +221,405 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
       models_sans(C) A "iff" forall cal(M) in sans(C), models^cal(M) A
     $
 - False means non-truth, so A is false at $alpha$ in $cal(M)$ means $not models_alpha^cal(M) A$, so to say $A$ is false in $cal(M)$ means $"not" models^cal(M) A$, or $A$ is false in some world in $cal(M)$. $cal(M)$ is then called a _countermodel_ of $A$. $cal(M)$ can be a countermodel of a set of sentences $Gamma$ if it is a countermodel of some sentence in $Gamma$.
+- A sentence $A$ $cal(M)$-implies $B$ iff $B$ is true at every world in $cal(M)$ at which $A$ is true. This is denoted as:
+  $
+    models^cal(M) A -> B
+  $
+- $A$ and $B$ are $cal(M)$-equivalent iff $A$ $cal(M)$-implies $B$ and $B$ $cal(M)$-implies $A$, or $A$ and $B$ are true at exactly the same worlds in $cal(M)$. This is denoted as:
+  $
+    models^cal(M) A <-> B
+  $
+- A set of sentences $Gamma$ is _logically finite relative to model $cal(M)$_ means that every sentence in the set is $cal(M)$-equivalent to one or another of a finite number of sentences in $Gamma$.
+- Two possible worlds agree on a sentence when they both verify or falsify it. Two models agree on a sentence when they are both models or both countermodels of it. Two models are said to be _pointwise equivalent_ iff their world sets can be put in one-to-one correspondence such that corresponding worlds agree on every sentence. Two models are _equivalent_ just in case they agree on all sentences. As such, pointwise equivalence implies equivalence, but not conversely.
+- The truth set $||A||^cal(M)$ of the sentence $A$ in the model $cal(M)$ is the set of worlds in $cal(M)$ at which $A$ is true.
+  $
+    ||A||^cal(M) = {alpha in cal(M) : models_alpha^cal(M) A}
+  $
+  It is intuitive how to derive this for any sentence $A$.
+
+== Filtrations
+- Let $Gamma$ be a set of sentences closed under subsentences. For any model $cal(M) = model(W, ..., P)$ we define $equiv$ on $cal(M)$ by:
+  $
+    alpha equiv beta "iff" forall A in Gamma, models_alpha^cal(M) A "iff" models_beta^cal(M) A
+  $
+- The relation divides the set of worlds in $cal(M)$ into mutually exclusive, non-empty equivalence classes $[alpha]$, for each $alpha$ in $cal(M)$:
+  $
+    [alpha] = {beta in cal(M) : alpha = beta}
+  $
+- Then we can define $equiv$-equivalence classes of sets of worlds in $cal(M)$ by saying:
+  $
+    [X] = {[alpha] : alpha in X}
+  $
+- Note the definition depends essentially on $Gamma$, so we can explicitly write $equiv_Gamma$, $[alpha]_Gamma$, and $[X]_Gamma$ to indicate the dependence on $Gamma$. However, it is almost always harmless to omit the subscript $Gamma$.
+- A _filtration of the model $cal(M) = model(W, ..., P)$ through $Gamma$_ is a model $cal(M') = model(W*, ..., P*)$ such that:
+  1. $W* = [W]$
+  2. $P_n^* = [P_n]$, for each $n$ such that $PP_n in Gamma$
+  We call $cal(M)^*$ a $Gamma$-filtration of $cal(M)$. A model is _filtration_, simply, iff it is a filtration through some set of sentence (closed under subsentences).
+- The important property of filtration is that world $alpha$ in $cal(M)$ and its equivalence class $[alpha]$ in $cal(M)^*$ agree on every sentence in $Gamma$
+  $
+    forall A in Gamma, models_alpha^cal(M) A "iff" models_[alpha]^cal(M)^* A
+  $
+  which implies
+  $
+    models_alpha^cal(M) A forall alpha in cal(M) "iff" models_[alpha]^cal(M)^* A forall [alpha] in cal(M)^*
+  $
+  which is equivalent to
+  $
+    models^cal(M) A "iff" models^cal(M)^* A
+  $
+- Generally, a sentence in $Gamma$ is valid in a class of models iff it is valid in the class of $Gamma$-filtrations of those models. That is:
+  $
+    forall A in Gamma, models_sans(C) A "iff" models_Gamma(sans(C)) A
+  $
+  where $sans(C)$ is anay class of models, and $models_Gamma(sans(C))$ is the class of $Gamma$-filtrations of those models.
+- A property of filtration is that if $Gamma$ is finite, then the $Gamma$-filtration of any model is finite. More generally, if $Gamma$ is logically finite relative to a model $cal(M)$, then every $Gamma$-filtration of $cal(M)$ is finite. For where $n$ is the smallest number of finitely many sentences in $Gamma$ to which all others in $Gamma$ are $cal(M)$-equivalent, $2^n$ is finite and is the maximum number of ways that worlds in $cal(M)$ can agree on the sentences in $Gamma$.
+
+== Systems of modal logic
+- In general, a rule of inference has the form:
+  $
+    (A_1, ..., A_n) / A
+  $
+  where $n >= 0$. The sentences $A_1, ..., A_n$ are _hypotheses_ and $A$ is the _conclusion_. A set of sentences is _closed under_, or just _have_ a rule of inference if it contains the conclusion whenever it contains all the hypotheses.
+- A set of sentences is a _system of modal logic_ iff it is closed under RPL:
+  $
+    "RPL". quad (A_1, ..., A_n) / A\ "where A is tautological consequence of" A_1, ..., A_n
+  $
+  The sets are often called _logics_ or systems of modal logic, denoted as $Sigma$. The _theorems_ of a system are setences in it:
+  $
+    tack.short_Sigma A "iff" A in Sigma
+  $
+- The relative strength of the systems are measured in terms of inclusion: a system is at least as strong as $Sigma$, called a $Sigma$-system, just in case it contains every theorem of $Sigma$.
+- Three theorems regarding PL (Propositional Logic) that relates to modal logic:
+  1. PL is a system of modal logic
+  2. Every system of modal logic is a PL-system
+  3. PL is the smallest system of modal logic
+- A sentence $A$ is _deducible_ from a set of sentences $Gamma$ in a system $Sigma$, denoted as $Gamma tack.short_Sigma A$, iff it $Gamma$ contains a theorem of the form:
+  $
+    (A_1 and ... and A_n) -> A
+  $
+  where the conjuncts $A_1, ..., A_n$ are sentences in $Gamma$.
+- A set of sentences $Gamma$ is consistent in $Sigma$, denoted as $"Con"_Sigma Gamma$, just in the case sentence $bot$ is not $Sigma$-deducible from $Gamma$.
+- Theorem about deducibility and consistency:
+  1. $tack.short_Sigma A "iff" emptyset tack.short_sigma A$
+  2. $tack.short_Sigma A "iff" forall Gamma, Gamma tack.short_Sigma A$
+  3. If $Gamma tack.short_"PL" A$, then $Gamma tack.short_Sigma A$
+  4. If $A in Gamma$, then $Gamma tack.short_Sigma A$
+  5. If $Gamma tack.short_Sigma B$ and ${B} tack.short_Sigma A$, then $Gamma tack.short_Sigma A$.
+  ... And more can be deduced from the definition.
 
 
+== Axiomatizability
+- A rule of inference is _reasonable_ if there is an effective way of telling when sentences are related by it as hypotheses and conclusion.
+- Every system of modal logic $Sigma$ can be regarded as the set of sentences generated from some subset $Gamma$ of its theorems by a set of rules of inferences. When $Gamma$ is a decidable set of sentences and rules of inference are reasonable and finite in number, then $Sigma$ is _axiomatizable_. For example, the system S5 is axiomatizable, with the axioms and rules of inference as described above.
+
+== Maximality and Lindenbaum's lemma
+- A set of sentences is _maxima_ in a system $Sigma$ when it is $Sigma$-consistent and has only $Sigma$-inconsistent proper extensions. Intuitively, a set is maximal if it is consistent and contains as many sentences as it can without becoming inconsistent. We write $"Max"_Sigma Gamma$ to mean that $Gamma$ is $Sigma$-maximal.
+- $"Max"_Sigma Gamma "iff"$
+  1. $ "Con"_Sigma Gamma $
+  2. $
+      forall A, "Con"_Sigma Gamma union {A} -> A in Gamma
+    $
+- Theorem: $"Con"_Sigma Gamma -> exists Delta : Gamma subset.eq lambda and "Max"_Sigma Delta$
+- A _proof set_ of a setence is the $Sigma$-maximal sets of sentences containing $A$, denoted as:
+  $
+    |A|_Sigma = {"Max"_Sigma Gamma : A in Gamma}
+  $
+  In other words, where $Gamma$ is $Sigma$-maximal:
+  $
+    Gamma in |A|_Sigma "iff" A in Gamma
+  $
+
+== Soundness, completeness, and canonical models
+- A system of modal logic $Sigma$ is _sound_ with respect to a class of models $sans(C)$ just in case every theorem of $Sigma$ is valid in $sans(C)$:
+  $
+    forall A, tack.short_Sigma A -> models_sans(C) A
+  $
+- $Sigma$ is complete with respect to $sans(C)$ iff every sentence valid in $sans(C)$ is a theorem of $Sigma$:
+  $
+    forall A, models_sans(C) A -> tack.short_Sigma A
+  $
+- $Sigma$ is _determined_ by $sans(C)$ iff it is both sound and complete with respect to $sans(C)$:
+  $
+    forall A, tack.short_Sigma A <-> models_sans(C) A
+  $
+  Note that a system of modal logic can be determined by more than one class of models
+- A _canonical model_ for a system $Sigma$ is a model $cal(M) = model(W, ..., P)$ such that:
+  1. $W$ is the set of $Sigma$-maximal sets of sentences
+  2. $P_n$ is the proof set of the atomic sentence $PP_n$, or $P_n = |PP_n|_Sigma "for" n = 0,1,2...$
+- One feature of canonical models is that, given $cal(M)$ is a canonical model for $Sigma$:
+  $
+    models_alpha^cal(M) A <-> A in alpha
+  $
+  meaning sentences that are true at a world are contained by it. This can also be written as:
+  $
+    ||A||^cal(M) = |A|_Sigma
+  $
+  meaning the set of worlds in which a sentence is true (the truth set) is the same as the set of $Sigma$-maximal sets of sentences containing it (the proof set). Note that we are in the scope of a single model logic $Sigma$.
+
+== The rest doesn't seem to be relevant to our final goal
 
 = Reconstruction of Modal Logic
 https://www.cs.cmu.edu/~fp/papers/mscs00.pdf
+== Judgements and Propositions:
+- Examples of judgements are:
+  - $A$ is a proposition
+  - $A$ is true
+- To know that $A$ is a proposition is to know what counts as a verification of A
+- To know that $A$ is true means to know how to verify A
+- For example, we know that $A and B$ is a proposition if both $A$ and $B$ are propositions. This is written as:
+  $
+    (A "prop" quad B "prop")/(A and B "prop") and F
+  $
+- Similarly, we know that $A and B$ is true if both $A$ and $B$ are true. This is written as:
+  $
+    (A "true" quad B "true")/(A and B "true") and I
+  $
+- The elimination rule for $and$ is:
+  $
+    (A and B "true")/(A "true" ) and E_L quad (A and B "true")/(B "true" ) and E_R
+  $
+#set stack(spacing: 0.5em)
+- Soundness of the elimination rule for $and$ is shown by:
+  $
+    (#stack($cal(D)$, $A "true"$) quad #stack($cal(D)$, $B "true"$) #v(3em))/display(#v(3em) (A and B "true")/(A "true") and E_L) and I ==>_R #stack($cal(D)$, $A "true"$)
+  $
+  soundness is to show that the elimination rule is not too strong, that is, it does not allow us to derive more than what we can verify.
+- Completeness of the elimination rule for $and$ is shown by:
+  $
+    #stack($cal(D)$, $A "true"$) ==>_E
+    display((#v(3em) #stack($cal(D)$, $A and B "true"$) ) / (#v(2em) A "true") and E_L quad (#v(3em) #stack($cal(D)$, $A and B "true"$))/(#v(2em) B "true") and E_R)
+    / (A and B "true") and I
+  $
+  completeness is to show that the elimination rule is not too weak, that is, we can apply the elimination rules to recover enough knowledge to permit reconstruction of ordinal judgement.
+
+== Hypothetical Judgements and Implications
+- The form of hypothetical judgement is:
+  $
+    A_1 "true", ..., A_n "true" tack B "true"
+  $
+- Substitution Principle for Truth:
+  $
+    Gamma tack A "and" Gamma, A "true" tack J "then" Gamma tack J
+  $
+
+- The general rule for the use of hypotheses is:
+  $
+    ""/(#v(2em) Gamma, A "true", Gamma' tack A "true") "hyp"
+  $
+- The formation rule for hypothetical judgement is:
+  $
+    (A "prop" quad B "prop")/(A supset B "prop") supset F
+  $
+- The introduction rule for hypothetical judgement is:
+  $
+    (Gamma, A "true" tack B "true ")/(Gamma tack A supset B "true") supset I
+  $
+- Soundness and Completeness can be proven the same, but we don't need to show them here.
+
+== Categorical Judgements and Validity
+-
+- Definition of validity ("#sym.dot.c" indicates an empty collection of hypotheses):
+  1. If $dot.c tack A "true"$ then $A "valid"$
+  2. If $A "valid"$ then $Gamma tack A "true"$
+- Evidence for the validity of $A$ is simply unconditional evidence for $A$
+- Truth and validity hypotheses can be written as:
+  $
+    B_1 "valid", ..., B_n "valid"; A_1 "true", ..., A_m "true" tack A "true"
+  $
+- We use $Delta$ for a collection of validity assumptions.
+- The substitution principle for validity:
+  $
+    "If" Delta; dot.c tack B "true" "and" Delta, B "valid"; Gamma tack J "then" Delta; Gamma tack J
+  $
+- Hypothesis rule for validity:
+  $
+    ""/(#v(2em) Delta, B "valid", Delta'; Gamma tack B "true") "hyp"
+  $
+- Proposition $A$ is valid is denoted as $square A$:
+  $
+    (A "prop" #v(2em))/(square A "prop" #v(2em)) square F
+  $
+  note that $square A$ binds more tightly than $A supset B$, so $square A supset B$ stands for $(square A) supset B$.
+- The introduction rule for validity is:
+  $
+    (Delta; dot.c tack A "true")/(Delta; Gamma tack square A "true") square I
+  $
+- The elimination rule for validity is:
+  $
+    (Delta; Gamma tack square A "true" quad Delta, A "valid" Gamma tack C "true")/(Delta; Gamma tack C "true") square E
+  $
+
+== Possibility
+- Hypotheses $A_i "true"$ can be view as describing knowledge of a given world, while $B_i "valid"$ can be interpreted as describing knowledge of all possible worlds.
+- The dual concept is _possible truth_, which means there is a world in which $A$ is true.
+- Definition of _possibility_:
+  1. If $Gamma tack A "true"$ then $Gamma tack A "poss"$
+  2. If $gamma tack A "poss"$ and $A "true" tack C "poss"$ then $Gamma tack C "poss"$
+- If possibility refers to the same worlds as necessity, then we can define possibility as:
+  1. If $Delta; Gamma tack A "true"$ then $Delta; Gamma tack A "poss"$
+  2. If $Delta; Gamma tack A "poss"$ and $Delta; A "true" tack C "poss"$ then $Delta, Gamma tack C "poss"$
+- Propositional operator:
+  $
+    (A "prop" #v(2em))/(diamond A "prop" #v(2em)) diamond F
+  $
+
+- Introduction and elimination rules for possibility:
+  $
+    (Delta; Gamma tack A "poss")/(Delta; Gamma tack diamond A "true") diamond I
+  $
+  $
+    (Delta; Gamma tack diamond A "true" quad Delta, A "true" Gamma tack C "poss")/(Delta; Gamma tack C "true") diamond E
+  $
+- New elimination rule for necessity:
+  $
+    (Delta; Gamma tack A "true" quad Delta, A "valid" Gamma tack C "poss")/(Delta; Gamma tack C "poss") square E_p
+  $
+
+== Analytic and Synthetic Judgements
+- A judgement is _analytic_ if it's evidence is contained in the judgement itself, and _synthetic_ otherwise. For example, $A "prop"$ is _analytic_ because the evidence for it is contained in the judgement itself, while $A "true"$ is _synthetic_ because we need to look outside the judgement to find evidence for it.
+- We write "_$M$ is a proof term for $A$_" as $M : A$. This indicates that $M$ contain enough information to reconstruct the evidence for $A "true"$.
+- Then, we can explicitly specify the evidence for judgements:
+  $
+    (M : A quad N : B)/ (model(M, N) : A and B) and I\
+    (M : A and B)/ ("fst" model(M) : A) and E_L quad (M : A and B)/ ("snd" model(M) : B) and E_R\
+  $
+- Local reduction and expansion is then considered judgements on proof terms:
+  $
+    "fst" model(M, N) ==>_R M\
+    "snd" model(M, N) ==>_R N\
+    M : A and B ==>_E model("fst" M, "snd" M)
+  $
+- Hypothetical judgements can the be written as $x : A$, read as "_x is a proof term for $A$_".
+- We use $Gamma$ for collection of hypotheses, and call it _context_.
+- We suppose all variables $x$ declared in a context are distinct, and we can employ renaming to guarantee this invariant. We write $[N\/x]M$ for the result of substituting $N$ for $x$ in $M$, renaming bound variables as necessary in order to avoid variable capture.
+  $
+    ""/(Gamma, x:A, Gamma' tack x : A) "hyp" quad quad
+    #stack($& "If" Gamma tack N : A "and" Gamma, x : A, Gamma' tack M : C]\
+    & "then" Gamma, Gamma' tack [N\/x]M:C ]$)
+  $
+- The rules for implication are written as follow:
+  $
+    (Gamma, x:A tack M : B)/(Gamma tack lambda x:A. space M : A supset B) supset I quad quad
+    (Gamma tack M : A supset B quad Gamma tack N : A)/(Gamma tack M space N : B) supset E
+  $
+- The local reduction and expansion are written as follows:
+  $
+    (lambda x:A. M) N ==>_R [N\/x]M \
+    M : A supset B ==>_E lambda x:A. M space x quad "where" x "not free in" M
+  $
+- Finally, the rules for validity are written as $u::A$. We continue to use $Delta$ for a context of validity assumptions.
+  #align(center)[
+    #stack(dir: ltr, spacing: 3em)[
+      $
+        ""/(Delta, u::A, Delta'; Gamma tack u : A)
+      $
+    ][
+      #align(left)[
+        If $Delta; dot.c tack N : A$ and $Delta, u::A, Delta'; Gamma tack M : C$\
+        then $Delta, Delta'; Gamma tack [[N\/u]]M : C$
+      ]
+    ]
+  ]
+  the notion $[[N\/u]]M$ is the result of substituting $N$ for $u$ in $M$, renaming bound variables as necessary in order to avoid variable capture. We use different notion as this is substituting a proof term for a validity assumption, rather than a proof term for a hypothetical judgement.
+- The form of introduction and elimination rules is shown below with associated conversion:
+  $
+    (Delta; dot.c tack M : A)/(Delta; Gamma tack "box" M : square A) square I quad quad
+    (Delta; Gamma tack M : square A quad Delta; Gamma, u::A tack N : C)/(Delta; Gamma tack "let box" u = M "in" N : C) square E\
+    "let box" u = "box" M "in" N ==>_R [[M\/u]]N\
+    M : square A ==>_E "let box" u = M "in box" u
+  $
+- To represent possibility, we add a new syntactic class $E$ of _proof expressions_ and judgement $E div A$ to express that $E$ is a proof of $A "poss"$. We write the defining inclusion and substitution properties as:
+  #align(center)[
+    #stack(dir: ltr, spacing: 3em)[
+      If $Delta; Gamma tack M : A$\
+      then $Delta, Gamma tack M div A$
+    ][
+      #align(left)[
+        If $Delta; Gamma tack E div A$ and $Delta; x:A tack F div C$\
+        then $Delta; Gamma tack model(model(E\/x))F div C$
+      ]
+    ]
+  ]
+== The rest is too confusing to spend time on for now.
+
+= Intuitionistic Logic
+https://plato.stanford.edu/entries/logic-intuitionistic/
+
+- Intuitionistic logic is a subsystem of classical logic that rejects the law of the excluded middle.
+- Intuitionistic propositional logic is a subsystem of classical propositional.
+- Intuitionistic predicate logic is a subsystem of classical predicate logic.
+=== Reject of _Tertium Non Datur_
+- Intuitionistic logic can be described as classical logic without the law of excluded middle:
+  $
+    ("LEM") quad A or not A
+  $
+  or its equivalence, such as classical law of double negation elimination:
+  $
+    ("DNE") quad not not A -> A
+  $
+- However, intuitionistic logic still includes the law of contradiction:
+  $
+    (A -> B) -> ((A-> not B) -> not A)
+  $
+  and _ex falso sequitur quodlibet_:
+  $
+    (not A) -> (A -> B)
+  $
+- LEM can sometimes be true in intuitionistic logic, as long as we can constructively prove it. For example, we can prove that $A(x) or not A(x)$ is true when $A$ is a decidable proposition, such as as $A(x) = "isprime"(x)$.
+- Consequences of rejecting LEM:
+  - _Reductio ad absurdum_ only proves negative statements. For example, we can prove $not A$ by assuming $A$, then show contradiction since $not A$ is defined as $A -> bot$. On the other hand, we cannot prove $A$ by assuming $not A$, since $not A -> bot$ is $not not A$, which does not hold in intuitionistic logic ($not not A -> A$ is equivalent to LEM)
+  - There is no finite truth-table intepretation for intuitionistic logic, since truth tables are based on LEM where each proposition is either true or false.
+  - There are infinitely many distinct axiomatic systems between intuitionistic and classical logic. If we add LEM to intuitionistic logic, we get classical logic. If we add Weak LEM, we get a system that is strictly between intuitionistic and classical logic.
+  - Not every propositional formula has an intuitionistically equivalent disjunctive or conjunctive normal form, built from prime formualas and their negations using only $and$ and $or$.
+    - Disjunctive normal form - or of ands:
+      $
+        (L_(1,1) and L_(1,2) and ...) or ... or (L_(n,1) and L_(n,2) and ...)
+      $
+    - Conjunctive normal form - and of ors:
+      $
+        (L_(1,1) or L_(1,2) or ...) and ... and (L_(n,1) or L_(n,2) or ...)
+      $
+    - This is true in classical logic thanks to De Morgan's laws, but that is equivalent to LEM, which is not true in intuitionistic logic.
+  - And more...
+
+= A Modal Analysis of Staged Computation
+https://www.cs.cmu.edu/~fp/papers/jacm00.pdf
+== Modal $lambda$-calculus
+- Type constructor $square$, where $square A$ represents _code of type_ A. When this code is evaluated, it will produce a value of type A.
+- Corresponding to the type constructor $square$ is the term constructor $"box"$, where $"box" E$ : $square A$ if $E : A$ in the _empty context_, which is equivalent to the modal rule of necessitation.
+- Another means of constructing code is _substitution_: we can substitute code for a free variable in code to obtain new code. Substitution must be "hygienic", meaning that it must rename bound variables to avoid capture.
+- The restriction of substitution is that we can only substitute code (not arbitrary expressions) into code, and this is reflected by the rule: We can infer that $"box" E : square A$ from $E : A$ if all hypotheses $x$ in $A$ (free variable in $E$) are of the form $x : square B$.
+- The elimination rule allows us to infer $A$ from $square A$, which is interpreted as _suggest evaluation_: We execute the code of type $A$ to obtain a _value_ of type $A$.
+#show math.tack: math.class.with("fence")
+- The rules requiring hypotheses in the form of $square B$ give rise to the separation of judgements on propositions: "_A is valid_" and "_A is true_". We express these propositions as:
+  $
+    (A_1,..., A_m); (B_1,..., B_n) tack^e A "true"
+  $
+  to express:\
+  _Under the hypothesis that $A_1,..., A_m$ are valid and $B_1, ..., B_m$ are true, $C$ is true._\
+  We can annotate the judgement with proof terms:
+  $
+    (u_1: A_1, ..., u_m: A_m); (x_1: B_1, ..., x_n: B_n) tack^e E : C
+  $
+- In the functional view, we think $u_1, ..., u_m$ as variables ranging over code (_code variables_), written as $Delta$ and $x_1, ..., x_n$ as variables ranging over values (_value variables_) which may occur free in the expression $E$, written as $Gamma$.
+- With the definition, $C$ is valid under hypothesis $A_1, ..., A_m$ if:
+  $
+    (A_1, ..., A_m); dot.c tack^e C "true"
+  $
+  or with proof terms:
+  $
+    (u_1: A_1, ..., u_m: A_m); dot.c tack^e E : C
+  $
+- This means $E$ contains only free code variables, but no free value variables.
+- The inference rules can be written as:
+  $
+    (x : A in Gamma) / (Delta; Gamma tack^e x : A) var
+  $
+
+
+
+
+
+
+
 
