@@ -548,7 +548,7 @@ https://plato.stanford.edu/entries/logic-intuitionistic/
 - Intuitionistic logic is a subsystem of classical logic that rejects the law of the excluded middle.
 - Intuitionistic propositional logic is a subsystem of classical propositional.
 - Intuitionistic predicate logic is a subsystem of classical predicate logic.
-=== Reject of _Tertium Non Datur_
+*Reject of _Tertium Non Datur_*
 - Intuitionistic logic can be described as classical logic without the law of excluded middle:
   $
     ("LEM") quad A or not A
@@ -585,6 +585,8 @@ https://plato.stanford.edu/entries/logic-intuitionistic/
 = A Modal Analysis of Staged Computation
 https://www.cs.cmu.edu/~fp/papers/jacm00.pdf
 == Modal $lambda$-calculus
+
+=== Natural deduction for validity
 - Type constructor $square$, where $square A$ represents _code of type_ A. When this code is evaluated, it will produce a value of type A.
 - Corresponding to the type constructor $square$ is the term constructor $"box"$, where $"box" E$ : $square A$ if $E : A$ in the _empty context_, which is equivalent to the modal rule of necessitation.
 - Another means of constructing code is _substitution_: we can substitute code for a free variable in code to obtain new code. Substitution must be "hygienic", meaning that it must rename bound variables to avoid capture.
@@ -613,13 +615,98 @@ https://www.cs.cmu.edu/~fp/papers/jacm00.pdf
 - This means $E$ contains only free code variables, but no free value variables.
 - The inference rules can be written as:
   $
-    (x : A in Gamma) / (Delta; Gamma tack^e x : A) var
+    (x : A in Gamma) / (Delta; Gamma tack^e x : A) "ovar" quad quad
+    (u : A in Delta) / (Delta; Gamma tack^e u : A) "mvar"
   $
+- Substitution rules:
+  - *Ordinary Substitution Principle*:
+    $
+      & "If" Delta; Gamma tack^e E_1 : A "and" Delta; (Gamma, x : A, Gamma') tack^e E_2 : B\
+      & "then" Delta; (Gamma, Gamma') tack^e [E_1\/x]E_2 : B.
+    $
+  - *Modal Substitution Principle*:
+    $
+      & "If" Delta; dot.c E_1 : A "and" (Delta, u : A, Delta'); Gamma tack^e E_2 : B \
+      & "then" (Delta, Delta'); Gamma tack^e [E_1\/u]E_2 : B.
+    $
+- Implication rule to express that $A -> B$ is true if $B$ is true under hypothesis that $A$ is true:
+#let fun(x, y, z) = $lambda #x class("normal", colon) #y space #z$
+$
+  (Delta; (Gamma, x : A) tack^e E : B) / (Delta; Gamma tack^e fun(x, A, E) : A -> B) -> I
+$
+- The elimination rule for implication is:
+  $
+    (Delta; Gamma tack^e E_2 : A -> B quad quad Delta; Gamma tack^e E_1 : A) / (Delta; Gamma tack^e E_2 E_1 : B) -> E
+  $
+  On proof terms, this applies the function $E_2$ which maps proofs of $A$ to proofs of $B$, given, we have the proof $E_1$ of $A$.
+- Local soundness: Ensure we cannot gain information by introducing a connective then immediately eliminating it. This guarantees that the elimination rule is not too strong.
+- Local completeness: Ensures that we can recover all information present in a connective by applying the elimination rule. This guarantees that the elimination rule is not too weak.
+- The inference rules for modal operator:
+  $
+    (Delta; dot.c tack^e E : A) / (Delta; Gamma tack^e "box" E : square A) square I
+  $
+- The elimination rule for modal operator:
+  $
+    (Delta; Gamma tack^e E_1 : square A quad quad (Delta, u : A); Gamma tack^e E_2 : B)/(Delta; Gamma tack^e "let box" u = E_1 "in" E_2 : B) square E
+  $
+- The elimination for $square$ allows us to bind a variable $u$ in $Delta$ to code of type $A$, written as $"let box" u = E_1 "in" E_2$. Evaluation of code is then defined as:
+  $
+    "eval" = (fun(x, square A, "let box" u = x "in" u)) : square A -> A
+  $
+  note that $square$ binds more tightly than $->$, so $square A -> B$ is equivalent to $(square A) -> B$.
 
+=== Syntax
+- The system of natural deduction for $S_4$ and its properties:
+  $
+                "Types" quad & A ::= a | A_1 -> A_2 | square A \
+                "Terms" quad & E ::= x | fun(x, A, E) | E_1 E_2 | u | \
+                        quad & "box" E | "let box" u = E_1 "in" E_2 \
+    "Ordinary Contexts" quad & Gamma ::= dot.c | Gamma, x : A \
+       "Modal Contexts" quad & Delta ::= dot.c | Delta, u : A
+  $
+- We write $[E'\/x]E$ for the result of substituting $E'$ for $x$ in $E$, renaming bound variables as necessary in order to avoid variable capture.
 
+=== Typing Rules
+$
+  Delta; Gamma tack^e E : A quad E "has type" A "in modal context" Delta "and ordinary context" Gamma
+$
+- The system has the property that a valid term has a unique type and typing derivation, except for possibly unused hypotheses.
+*$lambda$-calculus Fragment*
+$
+  (x : A in Gamma) / (Delta; Gamma tack^e x : A) "ovar"\
+  (Delta; (Gamma, x : A) tack^e E : B) / (Delta; Gamma tack^e fun(x, A, E) : A -> B) -> I\
+  (Delta; Gamma tack^e E_2 : A -> B quad quad Delta; Gamma tack^e E_1 : A) / (Delta; Gamma tack^e E_2 E_1 : B) -> E
+$
+*Modal Fragment*
+$
+  (u : A in Delta) / (Delta; Gamma tack^e u : A) "mvar"\
+  (Delta; dot.c tack^e E : A) / (Delta; Gamma tack^e "box" E : square A) square I\
+  (Delta; Gamma tack^e E_1 : square A quad quad (Delta, u : A); Gamma tack^e E_2 : B)/(Delta; Gamma tack^e "let box" u = E_1 "in" E_2 : B) square E
+$
 
-
-
+=== Reduction and Expansion
+- The preservation of types under $beta$-reduction is the functional analog of local soundness.
+- The preservation of types under $eta$-expansion is the functional analog of local completeness.
+#let ncolon = $class("normal", colon)$
+#let tacke = $tack^e$
+- First, some properties of hypothetical judgements:
+  1. $"If" (Delta_1, u ncolon A, v ncolon B, Delta_2); Gamma tack^e E : C "then" (Delta_1, v ncolon B, u ncolon A, Delta_2); Gamma tacke E : C$
+  2. $"If" Delta; (Gamma_1, x ncolon A, y ncolon B, Gamma_2) tacke E : C "then" Delta; (Gamma_1, y ncolon B, x ncolon A, Gamma_2) tacke E : C$
+  3. $"If" Delta; Gamma tacke E : C "then" (Delta, u : A) ; Gamma tacke E : C$
+  4. $"If" Delta; Gamma tacke E : C "then" Delta; (Gamma, x ncolon A) tacke E : C$
+  5. $"If" (Delta, u ncolon A, v ncolon A); Gamma tacke E : C "then" (Delta, w:A); Gamma tacke [w\/u][w\/v] E : C$
+  6. $"If" Delta; (Gamma, x ncolon A, y ncolon A) tacke E : C "then" Delta; (Gamma, z:A) tacke [z\/x][z\/y] E : C$
+  This can be proven by induction over typing derivation of $E$.
+- Substitution properties:
+  1. $
+      &"If" Delta; Gamma tacke E_1 A "and" Delta; (Gamma, x ncolon A, Gamma') tacke E_2 : B\
+      & "then" Delta; (Gamma, Gamma') tacke [E_1\/x]E_2 : B
+    $
+  2. $
+      &"If" Delta; dot.c tacke E_1 : A "and" (Delta, u ncolon A, Delta'); Gamma tacke E_2 : B\
+      & "then" (Delta, Delta'); Gamma tacke [E_1\/u]E_2 : B
+    $
+  This can be proven by induction over typing derivation of $E_2$.
 
 
 
