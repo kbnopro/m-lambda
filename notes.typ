@@ -707,6 +707,56 @@ $
       & "then" (Delta, Delta'); Gamma tacke [E_1\/u]E_2 : B
     $
   This can be proven by induction over typing derivation of $E_2$.
+- The $beta$-reduction and $eta$-expansions on proof terms used to verify local soundness and completeness are summarized as:
+  $
+    (fun(x, A, E_2)) E_1 |->^beta [E_1\/x]E_2\
+    "let box" u = "box" E_1 "in" E_2 |->^beta [E_1\/u]E_2\
+    E : A -> B |->^eta fun(x, A, E x)\
+    E : square A |->^eta "let box" u = E "in" "box" u
+  $
+- The preservation of types under $beta$-reduction and $eta$-expansion are expressed as:
+  1. $
+      "If" Delta; Gamma tacke E "and" E |->^beta E' "then" Delta; Gamma tacke E' : A
+    $
+  2. $
+      "If" Delta; Gamma tacke E : A "and" E : A |->^eta E' "then" Delta; Gamma tacke E' : A
+    $
+  In the case of a reduction, we apply inversion (consider the possible final inferences in the derivation) and then use the substitution properties to obtain the result. In the case of an expansion, we directly construct the typing derivation for the expanded term.
+
+=== Staged Computation
+- As terms enclosed by a *box* constructor should be considered "uninterpreted code", when we construct a computational interpretation of $lambda_e^(-> square)$, we omit the congruence rule for *box*, meaning that we do not allow reduction under a *box* constructor.
+- First, the judgement which corresponds to the notion of reduction is defined as:
+  $
+    E arrow.bar.long E' quad E "reduces to" E'
+  $
+  Then we define the following rules of the judgement:
+  $
+    ""/ ((fun(x, A, E_2)) E_1 arrow.long.bar [E_1\/x]E_2) -> beta\
+    ""/ ("let box" u = "box" E_1 "in" E_2 arrow.long.bar [E_1\/u]E_2) square beta\
+    (E arrow.long.bar E') / (fun(x, A, E) arrow.long.bar fun(x, A, E)') "cong_lam"\
+    (E_1 arrow.long.bar E_1') / (E_1 E_2 arrow.long.bar E_1' E_2) -> E_L "cong_app1"\
+    (E_2 arrow.long.bar E_2') / (E_1 E_2 arrow.long.bar E_1 E_2') -> E_R "cong_app2"\
+    (E_1 arrow.long.bar E_1') / ("let box" u = E_1 "in" E_2 arrow.long.bar "let box" u = E_1' "in" E_2) "cong_letbox1"\
+    (E_2 arrow.long.bar E_2') / ("let box" u = E_1 "in" E_2 arrow.long.bar "let box" u = E_1 "in" E_2') "cong_letbox2"
+  $
+  note that we don't have the congruence rule for *box*:
+  #text(red, weight: "bold")[
+    $
+      (E arrow.long.bar E') / ("box" E arrow.long.bar "box" E') "cong_box"
+    $
+  ]
+#show math.arrow.long.bar: math.class.with("fence")
+- We can then write $arrow.long.bar^*$ for the reflexive and transitive closure of $arrow.long.bar$. Then, we have:
+  $
+    "If" Delta; Gamma tacke E : A "and" E arrow.long.bar^* E' "then" Delta; Gamma tacke E' : A
+  $
+  This can be proof by induction on the derivation of $E arrow.long.bar^* E'$, using subject reduction for the base cases.
+- Binding time correctness criteria:
+  1. _Consistency_: Wrong forms, such as $("box" E_1^') E_2^'$ should not exists
+  2. When a stage is complete, no sub term occurrences that are marked as eliminable remain. In this case, the sub term occurrences in the scope of a *box* constructor are not _persistent_, and the rest are _eliminable_. Completing a stage means reducing a term until it can not be further reduced by the rule of judgement, and such terms are called _irreducible_.
+
+
+
 
 
 
