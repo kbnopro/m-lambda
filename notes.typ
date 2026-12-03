@@ -754,6 +754,18 @@ $
 - Binding time correctness criteria:
   1. _Consistency_: Wrong forms, such as $("box" E_1^') E_2^'$ should not exists
   2. When a stage is complete, no sub term occurrences that are marked as eliminable remain. In this case, the sub term occurrences in the scope of a *box* constructor are not _persistent_, and the rest are _eliminable_. Completing a stage means reducing a term until it can not be further reduced by the rule of judgement, and such terms are called _irreducible_.
+- Another thing to consider is that a reducible subterms can be reduced to persistent subterms. However, this is ruled out by using arguments about "images under reduction".
+  $
+    "Terms" E ::= ... | E^l
+  $
+  this is called labelling, and it has no impact on typing and can be reduced away
+  $
+    (Delta; Gamma tacke E : A) / (Delta; Gamma tacke E^l : A) "LB"\
+    ""/(E^l arrow.long.bar E) "unlabel"
+  $
+  The theorem of persistence says that we can never construct code from terms which were not originally code. This is proven by induction on the derivation of $E arrow.long.bar^* E'$.
+
+
 
 
 
