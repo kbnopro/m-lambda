@@ -14,7 +14,7 @@ https://anggtwu.net/tmp/chellas__modal_logic_an_introduction.pdf
 == Brief introduction with S5
 - A proposition is necessary if it holds at all possible worlds
 - A proposition is possible if it holds at some worlds
-- The study of modal logic is in the context of language of neccessity and possibility. The sentences are in the following forms:
+- The study of modal logic is in tGhe context of language of neccessity and possibility. The sentences are in the following forms:
   - $PP_0, PP_1, PP_2$: atomic propositions
   - $top$: constant for truth
   - $bot$: constant for falsehood
@@ -763,12 +763,40 @@ $
     (Delta; Gamma tacke E : A) / (Delta; Gamma tacke E^l : A) "LB"\
     ""/(E^l arrow.long.bar E) "unlabel"
   $
-  The theorem of persistence says that we can never construct code from terms which were not originally code. This is proven by induction on the derivation of $E arrow.long.bar^* E'$.
+  The theorem of persistence says that we can never construct code from terms which were not originally code. This is proven by induction on the derivation of $E arrow.long.bar E'$.
 
+== The rest doesn't seem necessary for now
 
+= Semantical Analysis of Intutionisitic Modal Logics between CK and IK
+https://arxiv.org/pdf/2408.00262
+- Constructive K (CK) and Intuitionistic K (IK) are two intuitionistic modal logics that adds modal operators to intutionistic propositional logic. CK is the weaker of the two.
+- To construct the foundation for intuitionistic modal logics, we first consider necessity $square$ and ignore possibility $diamond$. This is done by adding:
+  1. _Necessitation_: If $A$ is a theorem, then $square A$ is a theorem.
+  2. $(K_square) quad square (phi -> psi) -> (square phi -> square psi)$
+  #let CK = $sans(upright(C K))$
+  #let sansu(body) = $sans(upright(#body))$
+  We call this logic $CK_square$.
+- To extend $CK_square$ with $diamond$, there has been various ways:
+  $
+    sans(upright(K))_diamond & quad square (phi -> psi) -> (diamond phi -> diamond psi)\
+    sans(upright(N))_diamond & quad diamond bot -> bot\
+    sans(upright(C))_diamond & quad diamond (phi or psi) -> diamond phi or diamond psi\
+    sans(upright(I))_(diamond square) & quad (diamond phi -> square psi) -> square (phi -> psi)
+  $
+  - Constructive $sansu(K space (C K))$ extends $sansu(C K)_square$ with $sansu(K)_diamond$. This can be attained by restricting sequent calculus for classical $sansu(K)$ to single conclusions.
+  - Wijesekera's $sansu(K space (W K))$ extends $sansu(C K)_square$ further with $sansu(N)_diamond$. This can be attained by restricting sequent calculus for classical $sansu(K)$ to zero or one conclusion.
+  - Intutionistic logic has all of these axioms above, denoted as $sansu(I K)$.
+- While it was previously assumed that only $diamond$ is controversial, it turns out that $diamond$-free formula ($(not square bot -> square not) -> square not$) holds in $sansu(I K)$ but not $sans(C K)_square$.
+- A logic $L_1$ is conservative over $L_2$ if for every formula $phi$ in the language of $L_2$, $phi$ is a theorem of $L_1$ iff it is a theorem of $L_2$. It was proven that while $sansu(I K)$ is not conservative over $sansu(C K)_square$, the logic $sansu(C K) plus.o sansu(N)_diamond plus.o sansu(C)_diamond$ and its sub-logics such as $sansu(CK)$ and $sansu(W K)$ are.
 
+== Intutinistic logic with boxes
+=== Some examples
+*Modalities for context* The operator $square$ can be used to express the idea of a _context_ in the field of _knowledge representation_. For example, if $square$ denote the context of Sherlock Holmes, then it is true that Sherlock Holmes lives in Baker Street. We can use multiple modalities, denoted as $square_k$ or $"ist"(k,phi)$ (for _is true_), to model several contexts $k$.
 
+*Modalities for knowledge*  An epistemic interpretation of $square phi$ is that an agent (ideal reasoner) _knows or believes_ $phi$ to be true. This motivate the reflection principle $square phi -> phi$. $square phi$ can also represent "belief and knowledge as the product of verification". This motivates the co-reflection principle $phi -> square phi$.
 
+*Curry-Howard correspondence* Attempts have been made to give a Curry-Howard correspondence for $sansu(C K)_square$ and its extensions. This can be seen in the example of staged-computation.
 
+*Satisfiability in context* $diamond_(k) phi$ in knowledge representation can be interpreted as $phi$ being satisfiable in context $k$. Under that, the diamond-containing axiom $K_diamond$of $sansu(C K)$ can be adopted.
 
-
+*Parallel computation* The logic $sansu(W K)$ is obtained by adding $N_diamond$ to $sansu(C K)$. It can be viewed as constructivised version of concurrent dynamic logic. In this logic, $diamond_alpha phi$ means that an execution of program $alpha$ reaches a state where $phi$ holds, and $diamond (alpha inter beta)$ is read as "$alpha$ and $beta$ can be executed in parallel so that upon termination $phi$ holds", which is equivalent to $diamond_alpha phi and diamond_beta phi$. As such, $sansu(C)_diamond$ is prevented, because truth of $diamond_(alpha inter beta) (phi or psi)$ may be witnessed by $diamond_alpha phi$ or $diamond_beta psi$.
