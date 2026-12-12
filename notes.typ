@@ -1,7 +1,3 @@
-#show math.equation: it => {
-  show math.text: math.italic
-  it
-}
 #let heading-numbering = "1.1"
 #set heading(numbering: (..numbers) => numbering(
   heading-numbering,
@@ -799,4 +795,97 @@ https://arxiv.org/pdf/2408.00262
 
 *Satisfiability in context* $diamond_(k) phi$ in knowledge representation can be interpreted as $phi$ being satisfiable in context $k$. Under that, the diamond-containing axiom $K_diamond$of $sansu(C K)$ can be adopted.
 
-*Parallel computation* The logic $sansu(W K)$ is obtained by adding $N_diamond$ to $sansu(C K)$. It can be viewed as constructivised version of concurrent dynamic logic. In this logic, $diamond_alpha phi$ means that an execution of program $alpha$ reaches a state where $phi$ holds, and $diamond (alpha inter beta)$ is read as "$alpha$ and $beta$ can be executed in parallel so that upon termination $phi$ holds", which is equivalent to $diamond_alpha phi and diamond_beta phi$. As such, $sansu(C)_diamond$ is prevented, because truth of $diamond_(alpha inter beta) (phi or psi)$ may be witnessed by $diamond_alpha phi$ or $diamond_beta psi$.
+*Parallel computation* The logic $sansu(W K)$ is obtained by adding $N_diamond$ to $sansu(C K)$. It can be viewed as constructivised version of concurrent dynamic logic. In this logic, $diamond_alpha phi$ means that an execution of program $alpha$ reaches a state where $phi$ holds, and $diamond (alpha inter beta)$ is read as "$alpha$ and $beta$ can be executed in parallel so that upon termination $phi$ holds", which is equivalent to $diamond_alpha phi and diamond_beta phi$. As such, $sansu(C)_diamond$ is prevented, because truth of $diamond_(alpha inter beta) (phi or psi)$ may be witnessed by $diamond_alpha phi$ and $diamond_beta psi$.
+
+*And more*
+
+== The formal system
+- This section fix the syntax and axiomatic calculus for $sansu(C K)$ and its extensions.
+- First, we take a countably infinite set of propositional variables $"Prop" = {p, q, r, ...}$, we define the language *$L$* via the following grammar:
+  $
+    phi ::= p in "Prop" | bot | phi and phi | phi or phi| phi -> phi| square phi | diamond phi
+  $
+- We then abbreviate $not phi := phi -> bot$ and $top := not bot$.
+
+== Maybe leave the rest for now?
+
+= Dual Context Calculi
+- The Curry-Howard-Lambek correspondence is a generalization of the Curry-Howard correspondence, which relates type systems (proofs) to logic and category theory (semantic).
+- The paper goals:
+  1. Explain how a particular pattern of natural deduction for modal logics - _dual contexts_ - is related to the necessity of _normal modal logics_.
+  2. Extend the Curry-Howard-Lambek correspondence to _normal modal logics_.
+
+== The Logic
+Three fragment we are concerned with are ($and -> square$) fragment of the five most commonly encountered _normal modal logics_. Those includes $sansu(K space (C K))$, $sansu(K 4 space (C K 4))$, $sansu(T space (C T))$, $sansu(G L space (C G L))$, and $sansu(S 4 space (C S 4))$.
+
+=== Constructive modal logics
+- All the above logics belong to a group of _constructive modal logics_. These are a family of intuitionistic modal logics which have been cherry-picked to have a well-behaved, Gentzen-style proof theory, and thereby an associated computational interpretation.
+  - Gentzen-style proof theory is a formal system that uses sequents to represent logical deduction. Its formalism based on either sequent calculus or natural deduction:
+    - Sequent calculus: Using sequents to represent logical deduction (left, right rules, etc)
+    - Natural deduction: Using inference rules to represent logical deduction (introduction, elimination rules, etc)
+    - Hilbert-style proof theory: Using axioms and inference rules to represent logical deduction (axioms, modus ponens, etc)
+  - Well-behaved, Gentzen-style proof theory:
+    - The logics have structural inference rules to form proofs
+    - The system admits cut elimination (in sequent calculus) or strong/weak normalization (in natural deduction)
+      - an introduction immediately followed by an elimination can be reduced to a simpler proof
+      - any provable formula has a direct, cut-free/normal form proof
+      - strong normalization: every proof can be reduced to a single normal form proof no matter how we choose to reduce it
+      - weak normalization: there exists a normal form proof for every provable formula
+    - The proofs satisfy analytic properties, such as the subformula property (or bounded version of it for modalities), which ensures:
+      - Subformula property: TODO
+      - Consistency: No contradictions can be derived in the system
+      - Decidability or structured proof search
+      - Constructive witnesses
+- When taken possibility modality ($diamond$) into account, some of the special features of those logics are more noticeable:
+  - The de Morgan duality between $square$ and $diamond$ is broken, rendering them logically independent.
+  - The principles $diamond (A or B) -> diamond A or diamond B$ and $not diamond bot$ are not provable. These are tautologies if we employ traditional Kripke semantics.
+  - Kripke semantics:
+    - Core components: $W$ (set of worlds), $R subset.eq W times W$ (accessibility relation), $V$ (valuation function) to assign truth values to propositional variables at each world.
+    - The semantics of $square$ and $diamond$ are defined as:
+      - $square phi$ is true at world $w$ if for all worlds $v$ accessible from $w$, $phi$ is true at $v$.
+      - $diamond phi$ is true at world $w$ if there exists a world $v$ accessible from $w$ such that $phi$ is true at $v$.
+  - Although $diamond$ can be used to tell the difference between logics, its computational interpretation is not as clear as $square$. Hence, the paper restrict to the better-behaved, more applicable box modality.
+
+=== Preliminaries
+- Inductively defined sets of formulae - the _theorems_ of the logic, are used to define the modal logics.
+  $
+    A, B ::= p_i | top | A or B | A -> B | square A
+  $
+  where $p_i$ is drawn from a countable set of propositions, which is generated by _axioms_ and closed under some _inference rules_.
+- The set will always contain:
+  #enum(
+    numbering: "a)",
+  )[
+    all the instances the axioms of intutionistic propositional logic, but over modal formulae
+  ][
+    all instances of the _normality axiom_, also known as axiom $sansu(K)$ (after Kripke)
+  ]
+- The set of inference rules will contains rules for using aximos and assumptions, modus ponens, and the modal rule of _necessitation_, namely
+  $
+    (A in cal(L))/(square A in cal(L))
+  $
+  So the only thing that vary will be the set of axioms.
+
+=== Axioms
+- We write $(A_1) plus.o ... plus.o (A_n)$ to mean the mentioned generated set of theorems from the corresponding set of axioms.
+- We write $(sansu(I P L)_square)$ to mean the set of all instances of the axiom schemata of intutionistic propositional logic, but over modal formulae.
+  - Axiom schemata are axioms with variables that can be replaced by any formula. For example, $A -> (B -> A)$ is an axiom schema, and $p -> (q -> p)$ is an instance of it.
+  - The axioms schemata we use are:
+    $
+      (sansu(K)) & quad square (A -> B) -> (square A -> square B) quad quad &(sansu(4)) quad square A -> square square A\
+      (sansu(T)) & quad square A -> A quad quad &(sansu(G L)) quad square (square A -> A) -> square A
+    $
+- Then, $sansu(C K)$ is defined to be the minimal _normal_ modal logic that contains the axiom schemata $(sansu(I P L)_square) plus.o (sansu(K))$. Then, $sansu(C K 4)$ adds axiom $sansu(4)$, $sansu(C T)$ adds axiom $sansu(T)$, and $sansu(S 4)$ results from mixing all these axioms together. Finally, we obtain constructive $sansu(G L)$ from $sansu(C K)$ by adding the Godel-Lob axiom $sansu(G L)$. In summary:
+  $
+    sansu(C K) & quad (sansu(I P L)_square) plus.o (sansu(K)) \
+    sansu(C K 4) & quad (sansu(I P L)_square) plus.o (sansu(K)) plus.o (sansu(4)) \
+    sansu(C T) & quad (sansu(I P L)_square) plus.o (sansu(K)) plus.o (sansu(T)) \
+    sansu(C G L) & quad (sansu(I P L)_square) plus.o (sansu(K)) plus.o (sansu(G L)) \
+    sansu(C S 4) & quad (sansu(I P L)_square) plus.o (sansu(K)) plus.o (sansu(4)) plus.o (sansu(T))
+  $
+
+
+
+
+
+
