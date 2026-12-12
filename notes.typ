@@ -884,8 +884,15 @@ Three fragment we are concerned with are ($and -> square$) fragment of the five 
     sansu(C S 4) & quad (sansu(I P L)_square) plus.o (sansu(K)) plus.o (sansu(4)) plus.o (sansu(T))
   $
 
-
-
-
-
+=== Hilbert systems
+- A judgement is of the form
+  $
+    Gamma tack A
+  $
+  where $Gamma$ is a _context_, which is a list of formulae defined by the grammar $Gamma ::= dot.c | Gamma, A$ where $A$ is a single formula, and comma denotes concatenation.
+- The main rule concerning the modality of _neccessitation_. We should able to infer $square A$ (under any assumption) only if we can infer $A$ without any assumptions at all
+  $
+    (tack A)/(Gamma tack square A)
+  $
+- To indicate that we are using the Hilbert system for e.g. $sansu(C K)$, we annotate the turnstile and write it as $Gamma tack_sansu(C K) A$.
 
