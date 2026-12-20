@@ -1,3 +1,8 @@
+#import "@preview/great-theorems:0.1.2": *
+#import "@preview/rich-counters:0.2.2": *
+
+#show: great-theorems-init
+
 #let heading-numbering = "1.1"
 #set heading(numbering: (..numbers) => numbering(
   heading-numbering,
@@ -770,7 +775,7 @@ https://arxiv.org/pdf/2408.00262
   1. _Necessitation_: If $A$ is a theorem, then $square A$ is a theorem.
   2. $(K_square) quad square (phi -> psi) -> (square phi -> square psi)$
   #let CK = $sans(upright(C K))$
-  #let sansu(body) = $sans(upright(#body))$
+  #let sansu(body) = $sans(upright(body))$
   We call this logic $CK_square$.
 - To extend $CK_square$ with $diamond$, there has been various ways:
   $
@@ -832,7 +837,7 @@ Three fragment we are concerned with are ($and -> square$) fragment of the five 
       - strong normalization: every proof can be reduced to a single normal form proof no matter how we choose to reduce it
       - weak normalization: there exists a normal form proof for every provable formula
     - The proofs satisfy analytic properties, such as the subformula property (or bounded version of it for modalities), which ensures:
-      - Subformula property: TODO
+      - Subformula property: Every formula in a cut-free proof is a subformula of the original formula being proved
       - Consistency: No contradictions can be derived in the system
       - Decidability or structured proof search
       - Constructive witnesses
@@ -895,4 +900,221 @@ Three fragment we are concerned with are ($and -> square$) fragment of the five 
     (tack A)/(Gamma tack square A)
   $
 - To indicate that we are using the Hilbert system for e.g. $sansu(C K)$, we annotate the turnstile and write it as $Gamma tack_sansu(C K) A$.
+
+=== Metatheory of Hilbert systems
+#let mathblockstyle = (
+  stroke: gray, // subtle border
+  fill: white, // ensure background stays clean in print
+  radius: 3pt, // gentle corner rounding
+  inset: 8pt, // enough padding for readability
+  spacing: 12pt, // vertical spacing inside block
+  breakable: false,
+)
+
+// a block for mathematical theorems
+#let theorem = mathblock(
+  blocktitle: "Theorem",
+  counter: rich-counter(
+    identifier: "dual-context-theorem",
+    inherited_levels: 2,
+  ),
+  ..mathblockstyle,
+)
+
+#let lemma = mathblock(
+  blocktitle: "Lemma",
+  counter: rich-counter(
+    identifier: "dual-context-theorem",
+    inherited_levels: 2,
+  ),
+  ..mathblockstyle,
+)
+
+#let corollary = mathblock(
+  blocktitle: "Corollary",
+  counter: rich-counter(
+    identifier: "dual-context-theorem",
+    inherited_levels: 2,
+  ),
+  ..mathblockstyle,
+)
+
+First, we can establish basic facts about Hibert systems by a straightforward induction on the derivation of each premise.
+#theorem[
+  (Structural & Cut). The following rules are admissible
+  1. Weakening $ (Gamma tack C) / (Gamma, A tack C) $
+  2. Exchange $ (Gamma, A, B Delta tack C) / (Gamma, B, A, Delta tack C) $
+  3. Contraction $ (Gamma, A, A tack C) / (Gamma, A tack C) $
+  4. Cut $ (Gamma tack A quad Gamma, A tack C) / (Gamma tack C) $
+]
+And then the deduction theorem is admissible:
+#theorem[
+  (Deduction Theorem) The following rule is admissible
+  $
+    (Gamma, A tack B) / (Gamma tack A -> B)
+  $
+]
+Then there are some admissible modal rules. The first one is the Scott's rule, which ensure that if we 'box' all our assumptions then we can 'box' the conclusion:
+#theorem[
+  (Admissibility of Scott's rule). The following rule is admissible:
+  $
+    (Gamma tack A) / (square Gamma tack square A)
+  $
+  which can be proven by deduction.
+]
+The next rule is only derivable if the system contains the axiom $sansu(T)$. The interpretation of the rule is that $square A$ is stronger than $A$.
+#theorem[
+  (Admissibility of Veridicality). If $cal(L) in {sansu("CT, CS4")}$ then the following rule is admissible:
+  $
+    (Gamma tack_cal(L) A) / (square Gamma tack_cal(L) A)
+  $
+  This can be proven by induction on the derivation of $Gamma tack_cal(L) A$
+]
+The final rule we present is the Four Rule, which pertains to logics that include all instances of $sansu(4)$. This also includes $sansu("CGL")$ where $sansu(4)$ is a theorem instead of axiom.
+#lemma[
+  $tack_sansu("CGL") square A -> square square A$\
+]
+#theorem[
+  (Admissibility of Four Rule). If $cal(L)$ is a logic than includes $sansu(4)$ either as axiom or as theorem, i.e. $cal(L in {sansu("CK4, CGL, CS4")})$, then the following rule is admissible:
+  $
+    (square Gamma, Gamma tack_cal(L) A)/(square Gamma tack_cal(L) square A)
+  $
+  This can be proven by induction on the derivation of $square Gamma, Gamma tack_cal(L) A$.
+]
+#corollary[
+  If $cal(L) in {sansu("CK4, CGL, CS4")}$, then the following rule is admissible:
+  $
+    (square Gamma tack_cal(L) A)/(square Gamma tack_cal(L) square A)
+  $
+  which follows from weakening the premise of four rule. If veridicality is admissible, then the Four rule can be derived from the corollary.
+]
+Finally, the Lob's rule is admissible in $sansu("CGL")$.
+#theorem[
+  (Lob's Rule). The following rule is admissible in $sansu("CGL")$
+  $
+    (square Gamma, Gamma, square A tack A)/(square Gamma tack square A)
+  $
+  which can be proven by the Four Rule and $sansu("CGL")$.
+]
+Similar to the Four Rule, the corollary can be derived by weakening
+#corollary[
+  The following rule is admissible in $sansu("CGL")$
+  $
+    (square Gamma, square A tack A)/(square Gamma tack square A)
+  $
+]
+== From sequent calculi to dual contexts
+=== The current issues
+Most work on the subject focus on two kinds of calculi:
+- _Delayed substitution_, which originated from Bierman and de Paiva
+- _Dual contexts_, which originated from Pfenning and Davies
+*Explicit substitutions.* _If cut is not admissable, then we build it into the introduction rule_. In the case of $sansu("CS4")$, the introduction rule for $square$ is:
+$
+  (Gamma tack M_1 : square A_1 quad ... quad Gamma tack M_n : square A_n quad quad x_1: square A_1, ..., x_n square A_n tack N : B)/ (Gamma tack "box" N "with" M_1, ..., M_n "for" x_1, ..., x_n : square B)
+$
+Here, $x_1, ... x_n$ are all the free variables that may occur in $N$. They must be 'modal', meaning there type has to start with box, meaning _all data that is used to make something of type $square B$ must be boxed_.
+
+The elimination rule can then be defined that incorporates axiom $sansu(T)$:
+$
+  (Gamma tack M : square A)/(Gamma tack "unbox" M : A)
+$
+And in order to ensure the admissibility of cut, the $beta$-rule associated with these rules has the effect of unrolling the delayed substitution:
+$
+  "unbox" ("box" N "with" M_1, ..., M_n "for" x_1, ..., x_n) --> N[M_1\/x_1, ..., M_n\/x_n]
+$
+Calculi of this sort are notorious for suffering from two kinds of problems: the need for _commuting conversions_, and the lack of 'good' _symmetries_.
+
+*Dual Contexts.* The idea of dual contexts is to separate the modal and non-modal assumptions into two different contexts. However, the existing systems do not immediately seem adaptable to other logics. The purpose of next section is to show that it can be adapted to capture the necessity fragments of all the logics introduced in chapter 1.
+
+=== Deriving dual-context calculi
+==== The Introduction Rules
+- Consider the (intuitionsitic) right rule for the logic *$sansu("S4")$*:
+  $
+    (square Gamma tack A) / (square Gamma tack square A)
+  $
+  For the dual context judgements, it can be written as:
+  $
+    (Delta; dot.c tack A) / (Delta; dot.c tack square A)
+  $
+  As natural deduction don't have a weakening rule, we can build it into the rule as:
+  $
+    (Delta; dot.c tack A) / (Delta; Gamma tack square A)
+  $
+- *$sansu(K)$.* For the case of $sansu(K)$, the sequent has a single rule for the modality, which is the _Scott's rule_:
+  $
+    (Gamma tack A) / (square Gamma tack square A)
+  $
+  According to the translation, the rule becomes:
+  $
+    (dot.c; Delta tack A) / (Delta; Gamma tack square A)
+  $
+  with the built-in weakening already included.
+- *$sansu("K4")$.* For the case of $sansu("K4")$, it is noticed that the key property induced by axiom $sansu(4)$ is that anything derivable from $square square A$ is derivable from $square A$. The property encapsulates this insight:
+  $
+    (square Gamma, Gamma tack A) / (square Gamma tack square A)
+  $
+  A direct translation for this is:
+  $
+    (Delta, Delta tack A)/(Delta; Gamma tack square A)
+  $
+- *$sansu("GL")$.* The Leivant-Valentini sequent calculus rule for $sansu("GL")$ is:
+  $
+    (square Gamma, Gamma, square A tack A)/(square Gamma tack square A)
+  $
+  And the translation is:
+  $
+    (Delta; Delta, square A tack A)/(Delta; Gamma tack square A)
+  $
+==== The Elimination Rules
+For dual context calculi, we consider one context to be the _primary zone_, and the other to be the _secondary zone_. Assumptions in the primary zone are discharged by $lambda$-abstraction. On the other hand, substituting for assumptions in the secondary zone is the capacity of _elimination rule_. Unlike primary assumptions, substitutions for secondary assumptions is essentially a cut rule, which takes the form of a _delayed substitution_.
+$
+  (Delta, Gamma tack square A quad quad Delta, A; Gamma tack C)/(Delta; Gamma tack C) (square cal(E))
+$
+This is the most common and best presently known solution that recovers the patterns of introduction and elimination in the presence of modality.
+
+==== A second variable rule
+We have certain rules left, one is the left rule for $square$ in $sansu("S4")$, and one is the rule for $sansu(T)$.
+
+The left rule for $square$ in $sansu("S4")$ is:
+$
+  (Gamma, A tack B)/(Gamma, square A tack B) (square cal(L))
+$
+One way of emulating this rule would be to make an assumption jump from the secondary zone to the primary zone. However, the right way to do this to make it usable is to allows one to use a _modal_ assumption as if it were merely intutionsitic:
+$
+  ""/(Delta, A, Delta'; Gamma tack A)
+$
+which translates back to $square Delta, square A, square Delta', Gamma tack A$ which follows by ($square cal(L)$).
+
+== Types, Terms and Metatheory
+We will annotate assumption $A$ with a variable, which we write as $x : A$. Then, we annotate each judgement $Delta; Gamma tack A$ with a term $M$ representing the entire deduction that with that judgement as its conclusion.
+
+The list of grammars defining types, terms and contexts, as well as the typing rules for all system:
+$
+  #text(weight: "bold")[Types] & quad A,B ::= p_i | A times B | A -> B | square A\
+  #text(weight: "bold")[Typing Contexts] & quad Gamma, Delta ::= dot.c | Gamma, x : A\
+  #text(weight: "bold")[Terms] & quad M, N ::= x | lambda x : A. M | M N | model(M, N) | pi_i (M) |\
+  & quad quad "box" M | "let box" u <= M "in" N
+$
+#let fun(x, A, M) = $lambda x colon A. space M$
+$
+  quad ""/(Delta; Gamma, x : A, Gamma' tack x : A) ("var") quad quad quad ""/(Delta; u : A, Delta'; Gamma tack u : A) (square "var")\
+  (Gamma; Delta tack M : A quad Delta; Gamma tack N : B) / (Delta; Gamma tack model(M, N) : A times B) (times cal(I)) quad quad (Delta; Gamma tack M : A_1 times A_2)/(Delta; Gamma tack pi_i (M) : A_i) (times cal(E)_i)\
+  (Delta; Gamma, x : A tack M : B)/(Delta; Gamma tack fun(x, A, M) : A -> B) (-> I) quad quad (Delta; Gamma tack M : A -> B quad Delta; Gamma tack N : A) / (Delta; Gamma tack M N : B) (-> cal(E))\
+  (dot.c; Delta)
+$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
